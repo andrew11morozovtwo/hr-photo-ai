@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ErrorResponse,
+  HealthStatus,
+  RedesignRequest,
+  RedesignResponse,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +107,90 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Edits the uploaded room photo according to the user prompt while preserving the architecture, geometry, and perspective of the original room.
+ * @summary Redesign interior from photo and prompt
+ */
+export const getRedesignInteriorUrl = () => {
+  return `/api/redesign`;
+};
+
+export const redesignInterior = async (
+  redesignRequest: RedesignRequest,
+  options?: RequestInit,
+): Promise<RedesignResponse> => {
+  return customFetch<RedesignResponse>(getRedesignInteriorUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(redesignRequest),
+  });
+};
+
+export const getRedesignInteriorMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof redesignInterior>>,
+    TError,
+    { data: BodyType<RedesignRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof redesignInterior>>,
+  TError,
+  { data: BodyType<RedesignRequest> },
+  TContext
+> => {
+  const mutationKey = ["redesignInterior"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof redesignInterior>>,
+    { data: BodyType<RedesignRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return redesignInterior(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RedesignInteriorMutationResult = NonNullable<
+  Awaited<ReturnType<typeof redesignInterior>>
+>;
+export type RedesignInteriorMutationBody = BodyType<RedesignRequest>;
+export type RedesignInteriorMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Redesign interior from photo and prompt
+ */
+export const useRedesignInterior = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof redesignInterior>>,
+    TError,
+    { data: BodyType<RedesignRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof redesignInterior>>,
+  TError,
+  { data: BodyType<RedesignRequest> },
+  TContext
+> => {
+  return useMutation(getRedesignInteriorMutationOptions(options));
+};

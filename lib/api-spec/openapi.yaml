@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: redesign
+    description: Interior redesign operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /redesign:
+    post:
+      operationId: redesignInterior
+      tags: [redesign]
+      summary: Redesign interior from photo and prompt
+      description: Edits the uploaded room photo according to the user prompt while preserving the architecture, geometry, and perspective of the original room.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RedesignRequest"
+      responses:
+        "200":
+          description: Generated image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RedesignResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Generation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,42 @@ components:
           type: string
       required:
         - status
-
+    RedesignRequest:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64-encoded image data of the original room photo (without data URL prefix).
+          minLength: 1
+        imageMimeType:
+          type: string
+          description: MIME type of the original image (e.g. image/jpeg, image/png).
+          minLength: 1
+        prompt:
+          type: string
+          description: User-provided description of the desired interior style in Russian.
+          minLength: 1
+          maxLength: 2000
+      required:
+        - imageBase64
+        - imageMimeType
+        - prompt
+    RedesignResponse:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64-encoded resulting image with the redesigned interior.
+        imageMimeType:
+          type: string
+          description: MIME type of the resulting image.
+      required:
+        - imageBase64
+        - imageMimeType
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message

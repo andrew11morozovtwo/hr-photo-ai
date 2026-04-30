@@ -14,3 +14,39 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Edits the uploaded room photo according to the user prompt while preserving the architecture, geometry, and perspective of the original room.
+ * @summary Redesign interior from photo and prompt
+ */
+
+export const redesignInteriorBodyPromptMax = 2000;
+
+export const RedesignInteriorBody = zod.object({
+  imageBase64: zod
+    .string()
+    .min(1)
+    .describe(
+      "Base64-encoded image data of the original room photo (without data URL prefix).",
+    ),
+  imageMimeType: zod
+    .string()
+    .min(1)
+    .describe(
+      "MIME type of the original image (e.g. image\/jpeg, image\/png).",
+    ),
+  prompt: zod
+    .string()
+    .min(1)
+    .max(redesignInteriorBodyPromptMax)
+    .describe(
+      "User-provided description of the desired interior style in Russian.",
+    ),
+});
+
+export const RedesignInteriorResponse = zod.object({
+  imageBase64: zod
+    .string()
+    .describe("Base64-encoded resulting image with the redesigned interior."),
+  imageMimeType: zod.string().describe("MIME type of the resulting image."),
+});

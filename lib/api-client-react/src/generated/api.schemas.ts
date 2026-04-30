@@ -8,3 +8,33 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface RedesignRequest {
+  /**
+   * Base64-encoded image data of the original room photo (without data URL prefix).
+   * @minLength 1
+   */
+  imageBase64: string;
+  /**
+   * MIME type of the original image (e.g. image/jpeg, image/png).
+   * @minLength 1
+   */
+  imageMimeType: string;
+  /**
+   * User-provided description of the desired interior style in Russian.
+   * @minLength 1
+   * @maxLength 2000
+   */
+  prompt: string;
+}
+
+export interface RedesignResponse {
+  /** Base64-encoded resulting image with the redesigned interior. */
+  imageBase64: string;
+  /** MIME type of the resulting image. */
+  imageMimeType: string;
+}
+
+export interface ErrorResponse {
+  message: string;
+}
