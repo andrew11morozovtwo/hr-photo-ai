@@ -11,6 +11,7 @@ export default function Home() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [imageMimeType, setImageMimeType] = useState<string>("");
   const [imageBase64, setImageBase64] = useState<string>("");
+  const [originalFileName, setOriginalFileName] = useState<string>("");
   const [prompt, setPrompt] = useState<string>("");
   const [missingImageError, setMissingImageError] = useState<boolean>(false);
   const [resultImage, setResultImage] = useState<string | null>(null);
@@ -25,6 +26,7 @@ export default function Home() {
     if (!file || !file.type.startsWith("image/")) return;
 
     setImageMimeType(file.type);
+    setOriginalFileName(file.name);
     setMissingImageError(false);
     
     const reader = new FileReader();
@@ -76,6 +78,7 @@ export default function Home() {
     setSelectedImage(null);
     setImageBase64("");
     setImageMimeType("");
+    setOriginalFileName("");
     setResultImage(null);
     setResultMimeType("");
     setPrompt("");
@@ -115,7 +118,10 @@ export default function Home() {
     const a = document.createElement("a");
     a.href = resultImage;
     const ext = resultMimeType.includes("png") ? "png" : "jpg";
-    a.download = `hr-photo-${Date.now()}.${ext}`;
+    const baseName = originalFileName
+      ? originalFileName.replace(/\.[^/.]+$/, "")
+      : `hr-photo-${Date.now()}`;
+    a.download = `${baseName}_new.${ext}`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
