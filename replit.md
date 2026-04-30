@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Hosts the **AI-дизайн интерьера** web app — a Russian-language tool for AI-powered interior redesign from a room photo using Gemini 2.5 Flash Image (image-to-image editing).
+pnpm workspace monorepo using TypeScript. Hosts the **AI‑фото для личного дела** web app — a Russian-language HR tool that converts an uploaded employee photo into a formal portrait suitable for a personnel file (neutral background, even lighting, business‑appropriate look) using Gemini 2.5 Flash Image (image‑to‑image editing) while preserving the person's identity.
 
 ## Stack
 
@@ -20,8 +20,8 @@ pnpm workspace monorepo using TypeScript. Hosts the **AI-дизайн интер
 
 ## Artifacts
 
-- `artifacts/api-server` — Express API server, mounted at `/api`. Provides `/api/redesign` endpoint that calls Gemini 2.5 Flash Image with the system instruction enforcing image-to-image editing (preserves room geometry, walls, windows, doors, perspective).
-- `artifacts/interior-redesign` — React+Vite web app at `/`. Single-page tool: upload a room photo, describe the desired interior style in Russian, see the redesigned result side-by-side. Light theme, Russian UI.
+- `artifacts/api-server` — Express API server, mounted at `/api`. Provides `/api/process-photo` endpoint that calls Gemini 2.5 Flash Image with a system instruction enforcing identity preservation, neutral background, even lighting, and a formal HR‑file look.
+- `artifacts/interior-redesign` — React+Vite web app at `/` (directory name kept for continuity; product is now the HR photo tool). Single‑page UI: upload an employee photo, optionally add HR wishes, see the formal portrait side‑by‑side, and download it. Light, corporate theme, Russian UI.
 
 ## Key Commands
 

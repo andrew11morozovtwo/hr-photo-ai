@@ -16,18 +16,18 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Edits the uploaded room photo according to the user prompt while preserving the architecture, geometry, and perspective of the original room.
- * @summary Redesign interior from photo and prompt
+ * Edits the uploaded employee photo into a formal portrait suitable for an HR personnel file, preserving the person's identity while normalising background, lighting, and overall composition.
+ * @summary Process an employee photo for HR use
  */
 
-export const redesignInteriorBodyPromptMax = 2000;
+export const processHrPhotoBodyPromptMax = 2000;
 
-export const RedesignInteriorBody = zod.object({
+export const ProcessHrPhotoBody = zod.object({
   imageBase64: zod
     .string()
     .min(1)
     .describe(
-      "Base64-encoded image data of the original room photo (without data URL prefix).",
+      "Base64-encoded image data of the original employee photo (without data URL prefix).",
     ),
   imageMimeType: zod
     .string()
@@ -37,16 +37,16 @@ export const RedesignInteriorBody = zod.object({
     ),
   prompt: zod
     .string()
-    .min(1)
-    .max(redesignInteriorBodyPromptMax)
-    .describe(
-      "User-provided description of the desired interior style in Russian.",
-    ),
+    .max(processHrPhotoBodyPromptMax)
+    .optional()
+    .describe("Optional additional wishes from the HR specialist in Russian."),
 });
 
-export const RedesignInteriorResponse = zod.object({
+export const ProcessHrPhotoResponse = zod.object({
   imageBase64: zod
     .string()
-    .describe("Base64-encoded resulting image with the redesigned interior."),
+    .describe(
+      "Base64-encoded resulting image — formal portrait suitable for an HR file.",
+    ),
   imageMimeType: zod.string().describe("MIME type of the resulting image."),
 });

@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface RedesignResponse {
-  /** Base64-encoded resulting image with the redesigned interior. */
+export interface HrPhotoResult {
+  /** Base64-encoded resulting image — formal portrait suitable for an HR file. */
   imageBase64: string;
   /** MIME type of the resulting image. */
   imageMimeType: string;

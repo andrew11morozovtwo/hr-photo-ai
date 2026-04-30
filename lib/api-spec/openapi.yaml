@@ -10,8 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
-  - name: redesign
-    description: Interior redesign operations
+  - name: hr-photo
+    description: HR photo processing operations
 paths:
   /healthz:
     get:
@@ -26,25 +26,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
-  /redesign:
+  /process-photo:
     post:
-      operationId: redesignInterior
-      tags: [redesign]
-      summary: Redesign interior from photo and prompt
-      description: Edits the uploaded room photo according to the user prompt while preserving the architecture, geometry, and perspective of the original room.
+      operationId: processHrPhoto
+      tags: [hr-photo]
+      summary: Process an employee photo for HR use
+      description: Edits the uploaded employee photo into a formal portrait suitable for an HR personnel file, preserving the person's identity while normalising background, lighting, and overall composition.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RedesignRequest"
+              $ref: "#/components/schemas/HrPhotoRequest"
       responses:
         "200":
-          description: Generated image
+          description: Processed image
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RedesignResponse"
+                $ref: "#/components/schemas/HrPhotoResult"
         "400":
           description: Invalid input
           content:
@@ -66,12 +66,12 @@ components:
           type: string
       required:
         - status
-    RedesignRequest:
+    HrPhotoRequest:
       type: object
       properties:
         imageBase64:
           type: string
-          description: Base64-encoded image data of the original room photo (without data URL prefix).
+          description: Base64-encoded image data of the original employee photo (without data URL prefix).
           minLength: 1
         imageMimeType:
           type: string
@@ -79,19 +79,17 @@ components:
           minLength: 1
         prompt:
           type: string
-          description: User-provided description of the desired interior style in Russian.
-          minLength: 1
+          description: Optional additional wishes from the HR specialist in Russian.
           maxLength: 2000
       required:
         - imageBase64
         - imageMimeType
-        - prompt
-    RedesignResponse:
+    HrPhotoResult:
       type: object
       properties:
         imageBase64:
           type: string
-          description: Base64-encoded resulting image with the redesigned interior.
+          description: Base64-encoded resulting image — formal portrait suitable for an HR file.
         imageMimeType:
           type: string
           description: MIME type of the resulting image.

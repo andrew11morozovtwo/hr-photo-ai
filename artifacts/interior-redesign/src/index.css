@@ -78,54 +78,54 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  --background: 40 20% 96%;
-  --foreground: 30 20% 15%;
+  --background: 210 20% 98%;
+  --foreground: 220 30% 15%;
 
-  --border: 40 15% 85%;
+  --border: 215 15% 88%;
 
-  --card: 40 30% 98%;
-  --card-foreground: 30 20% 15%;
-  --card-border: 40 15% 85%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 30% 15%;
+  --card-border: 215 15% 88%;
 
-  --sidebar: 40 30% 98%;
-  --sidebar-foreground: 30 20% 15%;
-  --sidebar-border: 40 15% 85%;
-  --sidebar-primary: 15 40% 55%;
-  --sidebar-primary-foreground: 40 30% 98%;
-  --sidebar-accent: 40 15% 90%;
-  --sidebar-accent-foreground: 30 20% 15%;
-  --sidebar-ring: 15 40% 55%;
+  --sidebar: 210 20% 96%;
+  --sidebar-foreground: 220 30% 15%;
+  --sidebar-border: 215 15% 88%;
+  --sidebar-primary: 215 90% 45%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 215 15% 90%;
+  --sidebar-accent-foreground: 220 30% 15%;
+  --sidebar-ring: 215 90% 45%;
 
-  --popover: 40 30% 98%;
-  --popover-foreground: 30 20% 15%;
-  --popover-border: 40 15% 85%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 30% 15%;
+  --popover-border: 215 15% 88%;
 
-  --primary: 15 40% 55%;
-  --primary-foreground: 40 30% 98%;
+  --primary: 215 90% 45%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 40 15% 90%;
-  --secondary-foreground: 30 20% 15%;
+  --secondary: 215 15% 90%;
+  --secondary-foreground: 220 30% 15%;
 
-  --muted: 40 15% 90%;
-  --muted-foreground: 30 10% 45%;
+  --muted: 215 15% 92%;
+  --muted-foreground: 215 15% 45%;
 
-  --accent: 40 15% 90%;
-  --accent-foreground: 30 20% 15%;
+  --accent: 215 15% 90%;
+  --accent-foreground: 220 30% 15%;
 
-  --destructive: 0 50% 50%;
+  --destructive: 0 70% 50%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 40 15% 85%;
-  --ring: 15 40% 55%;
+  --input: 215 15% 88%;
+  --ring: 215 90% 45%;
   
-  --chart-1: 15 40% 55%;
-  --chart-2: 40 15% 75%;
-  --chart-3: 30 20% 35%;
-  --chart-4: 20 30% 65%;
-  --chart-5: 10 20% 45%;
+  --chart-1: 215 90% 45%;
+  --chart-2: 215 20% 65%;
+  --chart-3: 210 40% 35%;
+  --chart-4: 215 30% 55%;
+  --chart-5: 220 15% 45%;
 
   --app-font-sans: 'Inter', sans-serif;
-  --app-font-serif: 'Playfair Display', serif;
+  --app-font-serif: 'Inter', sans-serif;
   --app-font-mono: Menlo, monospace;
   --radius: 0.75rem;
   --shadow-2xs: 0px 2px 0px 0px rgba(0,0,0, 0.02);

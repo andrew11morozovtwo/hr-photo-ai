@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react";
-import { useRedesignInterior } from "@workspace/api-client-react";
-import { Upload, ImageIcon, Sparkles, Loader2, RefreshCw } from "lucide-react";
+import { useProcessHrPhoto } from "@workspace/api-client-react";
+import { Upload, UserCircle, Sparkles, Loader2, RefreshCw, Download } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,18 +12,20 @@ export default function Home() {
   const [imageMimeType, setImageMimeType] = useState<string>("");
   const [imageBase64, setImageBase64] = useState<string>("");
   const [prompt, setPrompt] = useState<string>("");
-  const [promptError, setPromptError] = useState<boolean>(false);
+  const [missingImageError, setMissingImageError] = useState<boolean>(false);
   const [resultImage, setResultImage] = useState<string | null>(null);
+  const [resultMimeType, setResultMimeType] = useState<string>("");
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const redesignMutation = useRedesignInterior();
+  const hrPhotoMutation = useProcessHrPhoto();
 
   const handleFileSelect = useCallback((file: File) => {
     if (!file || !file.type.startsWith("image/")) return;
 
     setImageMimeType(file.type);
+    setMissingImageError(false);
     
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -38,8 +40,9 @@ export default function Home() {
 
     // Reset state for new image
     setResultImage(null);
-    redesignMutation.reset();
-  }, [redesignMutation]);
+    setResultMimeType("");
+    hrPhotoMutation.reset();
+  }, [hrPhotoMutation]);
 
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -74,37 +77,48 @@ export default function Home() {
     setImageBase64("");
     setImageMimeType("");
     setResultImage(null);
+    setResultMimeType("");
     setPrompt("");
-    setPromptError(false);
-    redesignMutation.reset();
+    setMissingImageError(false);
+    hrPhotoMutation.reset();
     setTimeout(() => {
       fileInputRef.current?.click();
     }, 100);
   };
 
   const handleGenerate = () => {
-    if (!prompt.trim()) {
-      setPromptError(true);
+    if (!imageBase64 || !imageMimeType) {
+      setMissingImageError(true);
       return;
     }
-    setPromptError(false);
+    setMissingImageError(false);
 
-    if (!imageBase64 || !imageMimeType) return;
-
-    redesignMutation.mutate(
+    hrPhotoMutation.mutate(
       {
         data: {
           imageBase64,
           imageMimeType,
-          prompt: prompt.trim(),
+          ...(prompt.trim() ? { prompt: prompt.trim() } : {}),
         }
       },
       {
         onSuccess: (data) => {
+          setResultMimeType(data.imageMimeType);
           setResultImage(`data:${data.imageMimeType};base64,${data.imageBase64}`);
         }
       }
     );
+  };
+
+  const handleDownload = () => {
+    if (!resultImage) return;
+    const a = document.createElement("a");
+    a.href = resultImage;
+    const ext = resultMimeType.includes("png") ? "png" : "jpg";
+    a.download = `hr-photo-${Date.now()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
   return (
@@ -121,17 +135,17 @@ export default function Home() {
         <motion.h1 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-4xl md:text-5xl font-serif tracking-tight text-foreground mb-4"
+          className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-4"
         >
-          AI-дизайн интерьера
+          AI-фото для личного дела
         </motion.h1>
         <motion.p 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="text-lg text-muted-foreground"
+          className="text-lg text-muted-foreground max-w-2xl mx-auto"
         >
-          Загрузите фото помещения и опишите желаемый стиль интерьера
+          Загрузите фото сотрудника и получите готовый портрет для личного дела
         </motion.p>
       </header>
 
@@ -156,9 +170,9 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Left Panel */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium text-muted-foreground uppercase tracking-widest pl-1">Исходное фото</Label>
+            <Label className="text-sm font-semibold text-muted-foreground uppercase tracking-wider pl-1">Исходное фото</Label>
             <div 
-              className={`relative aspect-[4/3] rounded-xl overflow-hidden border-2 transition-colors duration-200 ${
+              className={`relative aspect-[3/4] rounded-xl overflow-hidden border-2 transition-colors duration-200 ${
                 !selectedImage 
                   ? isDragging 
                     ? "border-primary bg-primary/5 border-solid" 
@@ -173,13 +187,13 @@ export default function Home() {
               {selectedImage ? (
                 <img 
                   src={selectedImage} 
-                  alt="Original room" 
+                  alt="Original employee photo" 
                   className="w-full h-full object-contain bg-muted/20"
                 />
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground p-6 text-center">
                   <div className="w-16 h-16 rounded-full bg-background border border-border flex items-center justify-center mb-4 shadow-sm">
-                    <ImageIcon className="w-8 h-8 text-muted-foreground/60" />
+                    <UserCircle className="w-8 h-8 text-muted-foreground/60" />
                   </div>
                   <p className="font-medium text-foreground mb-1">Перетащите фото сюда</p>
                   <p className="text-sm">или нажмите, чтобы выбрать файл</p>
@@ -190,10 +204,10 @@ export default function Home() {
 
           {/* Right Panel */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium text-muted-foreground uppercase tracking-widest pl-1">Новый дизайн</Label>
-            <div className="relative aspect-[4/3] rounded-xl overflow-hidden border border-border bg-card shadow-sm flex items-center justify-center">
+            <Label className="text-sm font-semibold text-muted-foreground uppercase tracking-wider pl-1">Фото для личного дела</Label>
+            <div className="relative aspect-[3/4] rounded-xl overflow-hidden border border-border bg-card shadow-sm flex items-center justify-center">
               <AnimatePresence mode="wait">
-                {redesignMutation.isPending ? (
+                {hrPhotoMutation.isPending ? (
                   <motion.div 
                     key="loading"
                     initial={{ opacity: 0 }}
@@ -202,18 +216,25 @@ export default function Home() {
                     className="absolute inset-0 flex flex-col items-center justify-center bg-card/80 backdrop-blur-sm z-10"
                   >
                     <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
-                    <p className="text-sm font-medium text-primary">Создание дизайна...</p>
+                    <p className="text-sm font-medium text-primary">Обработка фото...</p>
                   </motion.div>
                 ) : resultImage ? (
-                  <motion.img 
-                    key="result"
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                    src={resultImage} 
-                    alt="Redesigned room" 
-                    className="w-full h-full object-contain bg-muted/20"
-                  />
+                  <motion.div key="result" className="relative w-full h-full group">
+                    <motion.img 
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.5, ease: "easeOut" }}
+                      src={resultImage} 
+                      alt="Processed employee photo" 
+                      className="w-full h-full object-contain bg-muted/20"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center">
+                      <Button variant="secondary" size="sm" onClick={handleDownload} className="font-medium">
+                        <Download className="w-4 h-4 mr-2" />
+                        Скачать фото
+                      </Button>
+                    </div>
+                  </motion.div>
                 ) : (
                   <motion.div 
                     key="placeholder"
@@ -222,54 +243,62 @@ export default function Home() {
                     className="flex flex-col items-center justify-center text-muted-foreground p-6 text-center h-full max-w-xs mx-auto"
                   >
                     <Sparkles className="w-8 h-8 text-muted-foreground/30 mb-4" />
-                    <p className="text-sm text-muted-foreground/70 leading-relaxed">Здесь появится результат после генерации</p>
+                    <p className="text-sm text-muted-foreground/70 leading-relaxed">Здесь появится результат после обработки</p>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
+            {resultImage && (
+              <div className="flex justify-center mt-4 md:hidden">
+                <Button onClick={handleDownload} className="w-full font-medium">
+                  <Download className="w-4 h-4 mr-2" />
+                  Скачать фото
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Input Area */}
         <div className="max-w-2xl mx-auto space-y-6 pt-6">
           <div className="space-y-3">
-            <Label htmlFor="prompt" className="text-base font-medium">Опишите желаемый интерьер</Label>
+            <Label htmlFor="prompt" className="text-base font-medium">Дополнительные пожелания (необязательно)</Label>
             <Textarea
               id="prompt"
               value={prompt}
-              onChange={(e) => {
-                setPrompt(e.target.value);
-                if (e.target.value.trim()) setPromptError(false);
-              }}
-              placeholder="Например: современный минимализм, светлые стены, деревянный пол, встроенные светильники, серый диван, уютный декор"
-              className={`resize-none min-h-[120px] text-base p-4 ${promptError ? "border-destructive focus-visible:ring-destructive" : ""}`}
+              onChange={(e) => setPrompt(e.target.value)}
+              placeholder="Например: белый фон, убрать сильные блики, приглушить яркость одежды"
+              className="resize-none min-h-[100px] text-base p-4 border-muted-foreground/20 focus-visible:ring-primary/50"
             />
-            {promptError && (
-              <p className="text-sm text-destructive font-medium mt-1">Пожалуйста, опишите желаемый интерьер.</p>
-            )}
           </div>
 
-          {redesignMutation.isError && (
+          {missingImageError && (
             <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 text-destructive">
-              <AlertDescription className="font-medium">Не удалось создать дизайн. Попробуйте ещё раз.</AlertDescription>
+              <AlertDescription className="font-medium">Пожалуйста, загрузите фотографию сотрудника.</AlertDescription>
+            </Alert>
+          )}
+
+          {hrPhotoMutation.isError && (
+            <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 text-destructive">
+              <AlertDescription className="font-medium">Не удалось обработать фото. Попробуйте ещё раз.</AlertDescription>
             </Alert>
           )}
 
           <Button 
             size="lg" 
             className="w-full h-14 text-base font-medium shadow-sm transition-all"
-            disabled={!selectedImage || redesignMutation.isPending}
+            disabled={!selectedImage || hrPhotoMutation.isPending}
             onClick={handleGenerate}
           >
-            {redesignMutation.isPending ? (
+            {hrPhotoMutation.isPending ? (
               <>
                 <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                Создание дизайна...
+                Обработка фото...
               </>
             ) : (
               <>
                 <Sparkles className="w-5 h-5 mr-2" />
-                Создать дизайн
+                Сделать фото для личного дела
               </>
             )}
           </Button>

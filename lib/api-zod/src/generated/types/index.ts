@@ -8,5 +8,5 @@
 
 export * from "./errorResponse";
 export * from "./healthStatus";
-export * from "./redesignRequest";
-export * from "./redesignResponse";
+export * from "./hrPhotoRequest";
+export * from "./hrPhotoResult";

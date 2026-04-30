@@ -6,9 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface RedesignRequest {
+export interface HrPhotoRequest {
   /**
-   * Base64-encoded image data of the original room photo (without data URL prefix).
+   * Base64-encoded image data of the original employee photo (without data URL prefix).
    * @minLength 1
    */
   imageBase64: string;
@@ -18,9 +18,8 @@ export interface RedesignRequest {
    */
   imageMimeType: string;
   /**
-   * User-provided description of the desired interior style in Russian.
-   * @minLength 1
+   * Optional additional wishes from the HR specialist in Russian.
    * @maxLength 2000
    */
-  prompt: string;
+  prompt?: string;
 }

@@ -19,8 +19,8 @@ import type {
 import type {
   ErrorResponse,
   HealthStatus,
-  RedesignRequest,
-  RedesignResponse,
+  HrPhotoRequest,
+  HrPhotoResult,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -109,43 +109,43 @@ export function useHealthCheck<
 }
 
 /**
- * Edits the uploaded room photo according to the user prompt while preserving the architecture, geometry, and perspective of the original room.
- * @summary Redesign interior from photo and prompt
+ * Edits the uploaded employee photo into a formal portrait suitable for an HR personnel file, preserving the person's identity while normalising background, lighting, and overall composition.
+ * @summary Process an employee photo for HR use
  */
-export const getRedesignInteriorUrl = () => {
-  return `/api/redesign`;
+export const getProcessHrPhotoUrl = () => {
+  return `/api/process-photo`;
 };
 
-export const redesignInterior = async (
-  redesignRequest: RedesignRequest,
+export const processHrPhoto = async (
+  hrPhotoRequest: HrPhotoRequest,
   options?: RequestInit,
-): Promise<RedesignResponse> => {
-  return customFetch<RedesignResponse>(getRedesignInteriorUrl(), {
+): Promise<HrPhotoResult> => {
+  return customFetch<HrPhotoResult>(getProcessHrPhotoUrl(), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(redesignRequest),
+    body: JSON.stringify(hrPhotoRequest),
   });
 };
 
-export const getRedesignInteriorMutationOptions = <
+export const getProcessHrPhotoMutationOptions = <
   TError = ErrorType<ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof redesignInterior>>,
+    Awaited<ReturnType<typeof processHrPhoto>>,
     TError,
-    { data: BodyType<RedesignRequest> },
+    { data: BodyType<HrPhotoRequest> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof redesignInterior>>,
+  Awaited<ReturnType<typeof processHrPhoto>>,
   TError,
-  { data: BodyType<RedesignRequest> },
+  { data: BodyType<HrPhotoRequest> },
   TContext
 > => {
-  const mutationKey = ["redesignInterior"];
+  const mutationKey = ["processHrPhoto"];
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
@@ -155,42 +155,42 @@ export const getRedesignInteriorMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof redesignInterior>>,
-    { data: BodyType<RedesignRequest> }
+    Awaited<ReturnType<typeof processHrPhoto>>,
+    { data: BodyType<HrPhotoRequest> }
   > = (props) => {
     const { data } = props ?? {};
 
-    return redesignInterior(data, requestOptions);
+    return processHrPhoto(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type RedesignInteriorMutationResult = NonNullable<
-  Awaited<ReturnType<typeof redesignInterior>>
+export type ProcessHrPhotoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof processHrPhoto>>
 >;
-export type RedesignInteriorMutationBody = BodyType<RedesignRequest>;
-export type RedesignInteriorMutationError = ErrorType<ErrorResponse>;
+export type ProcessHrPhotoMutationBody = BodyType<HrPhotoRequest>;
+export type ProcessHrPhotoMutationError = ErrorType<ErrorResponse>;
 
 /**
- * @summary Redesign interior from photo and prompt
+ * @summary Process an employee photo for HR use
  */
-export const useRedesignInterior = <
+export const useProcessHrPhoto = <
   TError = ErrorType<ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof redesignInterior>>,
+    Awaited<ReturnType<typeof processHrPhoto>>,
     TError,
-    { data: BodyType<RedesignRequest> },
+    { data: BodyType<HrPhotoRequest> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationResult<
-  Awaited<ReturnType<typeof redesignInterior>>,
+  Awaited<ReturnType<typeof processHrPhoto>>,
   TError,
-  { data: BodyType<RedesignRequest> },
+  { data: BodyType<HrPhotoRequest> },
   TContext
 > => {
-  return useMutation(getRedesignInteriorMutationOptions(options));
+  return useMutation(getProcessHrPhotoMutationOptions(options));
 };

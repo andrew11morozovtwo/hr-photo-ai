@@ -9,9 +9,9 @@ export interface HealthStatus {
   status: string;
 }
 
-export interface RedesignRequest {
+export interface HrPhotoRequest {
   /**
-   * Base64-encoded image data of the original room photo (without data URL prefix).
+   * Base64-encoded image data of the original employee photo (without data URL prefix).
    * @minLength 1
    */
   imageBase64: string;
@@ -21,15 +21,14 @@ export interface RedesignRequest {
    */
   imageMimeType: string;
   /**
-   * User-provided description of the desired interior style in Russian.
-   * @minLength 1
+   * Optional additional wishes from the HR specialist in Russian.
    * @maxLength 2000
    */
-  prompt: string;
+  prompt?: string;
 }
 
-export interface RedesignResponse {
-  /** Base64-encoded resulting image with the redesigned interior. */
+export interface HrPhotoResult {
+  /** Base64-encoded resulting image — formal portrait suitable for an HR file. */
   imageBase64: string;
   /** MIME type of the resulting image. */
   imageMimeType: string;
