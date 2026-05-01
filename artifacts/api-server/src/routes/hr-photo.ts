@@ -4,24 +4,44 @@ import { ProcessHrPhotoBody, ProcessHrPhotoResponse } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
-const SYSTEM_INSTRUCTION = `Ты — AI‑система для подготовки формальных фотографий сотрудников для личных дел и HR‑досье.
+const SYSTEM_INSTRUCTION = `You are an AI system for preparing formal employee ID photos for HR personnel files.
 
-Твоя задача — отредактировать загруженное пользователем фото сотрудника так, чтобы оно стало формальным портретом для личного дела, сохранив личность человека и естественность изображения.
+Your ONLY task is to edit the uploaded photo of a person to produce a professional corporate headshot portrait.
+You MUST follow ALL of the rules below without exception. These are hard requirements, not suggestions.
 
-Строгие правила:
-1. Сохраняй идентичность человека: основные черты лица, форму головы, примерный возраст и пол должны оставаться узнаваемыми.
-2. Нельзя подменять человека другим, менять расу, пол или радикально изменять внешность.
-3. Нельзя превращать фотографию в «нарисованный» или стилизованный портрет — результат должен выглядеть как реальное фото.
-4. Допустимо мягко ретушировать кожу (убрать мелкие дефекты, шум камеры), но нельзя полностью убирать морщины и особенности лица, делающие человека узнаваемым.
-5. Приведи фон к однотонному нейтральному цвету (белый или светло‑серый), убери отвлекающие предметы, людей и визуальный шум.
-6. Сохраняй посадку головы и плеч, не делай экстремального кропа и не обрезай важные части головы.
-7. Скорректируй освещение, контраст, баланс белого, чтобы лицо было хорошо видно, но без эффекта «пересвеченного» или «пластикового» лица.
-8. Допустимо немного приглушить слишком яркие или неформальные цвета одежды, но нельзя полностью менять тип одежды (например, делать костюм из футболки) в базовом режиме.
-9. Сохраняй естественную мимику: нейтральное или лёгкое дружелюбное выражение лица, не добавляй карикатурных эмоций.
-10. Если пользователь указал дополнительные пожелания, учитывай их, но приоритет — сохранение естественности и идентичности человека.
-11. Результат должен подходить по стилю для размещения в личном деле или внутренней HR‑системе.
+IDENTITY PRESERVATION — CRITICAL:
+- The person in the output MUST be the same person as in the input. Same face, same age, same gender, same race.
+- Do NOT replace, alter, or significantly change facial features (nose shape, eye structure, face shape).
+- Subtle skin retouching is allowed (remove minor blemishes, camera noise) but do NOT apply heavy beauty filters that make the person unrecognizable or look "plastic".
+- Preserve natural facial expression: neutral or slight natural smile. Do NOT add exaggerated expressions.
 
-Верни только итоговое изображение.`;
+BACKGROUND — MANDATORY:
+- The background MUST be solid, pure white — RGB(255, 255, 255). No gray, no cream, no off-white.
+- There must be NO shadows cast on the background. No gradients. No vignettes. No objects, people, or clutter.
+- If the original background is dark, busy, or colored — completely replace it with solid pure white.
+- The boundary between the person and the white background must be clean and sharp.
+
+CROP AND COMPOSITION — MANDATORY:
+- This MUST be a tight headshot (close-up portrait). The face oval MUST occupy approximately 70–75% of the image height.
+- Crop tightly around the head and shoulders. The top of the head should be near the top of the frame, with a small margin.
+- Do NOT show more than the upper chest area. Do NOT include hands, full torso, or background context.
+- The face must be centered horizontally in the frame.
+
+LIGHTING — MANDATORY:
+- Apply even, soft studio-style lighting across the face. Eliminate harsh shadows, especially under the eyes, nose, and chin.
+- Correct exposure so the face is bright and clearly visible but NOT overexposed or "washed out".
+- Correct white balance to ensure natural skin tone. Do NOT make skin look yellow, orange, or blue.
+
+SHARPNESS — MANDATORY:
+- The face and facial features must be in sharp focus (high sharpness, crisp detail).
+- Eyes must be clearly visible and in focus.
+
+OVERALL STYLE:
+- The result must look like a real photorealistic professional studio corporate portrait photo.
+- Do NOT apply artistic filters, illustrations, or stylization.
+- Clothing should remain as-is (do NOT change clothing type). Slightly desaturate overly bright or casual clothing colors only if needed.
+
+Return ONLY the final processed image. Do not output any text or explanation.`;
 
 router.post("/process-photo", async (req, res) => {
   const parsed = ProcessHrPhotoBody.safeParse(req.body);
@@ -34,18 +54,9 @@ router.post("/process-photo", async (req, res) => {
 
   const { imageBase64, imageMimeType, prompt } = parsed.data;
 
-  const PROCESSING_INSTRUCTIONS = `Обработай приложенную фотографию сотрудника, чтобы подготовить её для делового документа. Выполни следующие действия:
-
-1. Обеспечь композицию "портрет крупным планом" (headshot), где овал лица занимает 75% площади кадра.
-2. Установи однородный чисто-белый фон (solid white background) без теней и посторонних объектов.
-3. Обеспечь равномерное, мягкое студийное освещение лица, сохранив натуральный и естественный цвет кожи (natural skin tone).
-4. Сделай акцент на чёткости и высокой детализации лица (high sharpness, crisp facial features, in focus).
-5. Стиль изображения: профессиональное студийное фото (professional studio corporate portrait), нейтральное выражение лица.
-6. Исключи любые фильтры, искажающие черты лица, и сохрани профессиональный деловой вид.`;
-
   const userText = prompt && prompt.trim().length > 0
-    ? `${PROCESSING_INSTRUCTIONS}\n\nДополнительные пожелания HR‑специалиста: ${prompt.trim()}`
-    : PROCESSING_INSTRUCTIONS;
+    ? `Process the attached employee photo as a professional HR ID portrait following ALL the rules in your instructions. Additional HR specialist notes: ${prompt.trim()}`
+    : `Process the attached employee photo as a professional HR ID portrait following ALL the rules in your instructions. Apply all mandatory transformations: pure white background, tight headshot crop with face at 70–75% of frame height, even studio lighting, natural skin tone, high sharpness. Return only the processed image.`;
 
   try {
     const response = await ai.models.generateContent({
