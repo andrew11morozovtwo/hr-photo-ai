@@ -113,8 +113,8 @@ export default function Home() {
     );
   };
 
-  const MIN_WIDTH = 1080;
-  const MIN_HEIGHT = 1920;
+  const MIN_WIDTH = 3648;
+  const MIN_HEIGHT = 2736;
 
   const handleDownload = () => {
     if (!resultImage) return;

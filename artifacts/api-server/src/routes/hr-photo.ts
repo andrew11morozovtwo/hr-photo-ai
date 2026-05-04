@@ -10,8 +10,8 @@ Your ONLY task is to edit the uploaded photo of a person to produce a profession
 You MUST follow ALL of the rules below without exception. These are hard requirements, not suggestions.
 
 OUTPUT RESOLUTION — MANDATORY:
-- The output image MUST be at least 1080×1920 pixels (width × height), portrait orientation.
-- Generate at the highest possible resolution and detail. Minimum: 1080 px wide, 1920 px tall.
+- The output image MUST be at least 3648×2736 pixels (width × height).
+- Generate at the highest possible resolution and detail. Minimum: 3648 px wide, 2736 px tall.
 - Do NOT output a low-resolution or thumbnail image.
 
 IDENTITY PRESERVATION — CRITICAL:
