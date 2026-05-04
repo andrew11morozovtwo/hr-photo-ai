@@ -113,18 +113,54 @@ export default function Home() {
     );
   };
 
+  const MIN_WIDTH = 1080;
+  const MIN_HEIGHT = 1920;
+
   const handleDownload = () => {
     if (!resultImage) return;
-    const a = document.createElement("a");
-    a.href = resultImage;
-    const ext = resultMimeType.includes("png") ? "png" : "jpg";
-    const baseName = originalFileName
-      ? originalFileName.replace(/\.[^/.]+$/, "")
-      : `hr-photo-${Date.now()}`;
-    a.download = `${baseName}_new.${ext}`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+
+    const img = new Image();
+    img.onload = () => {
+      // Scale up if smaller than minimum, keep if already large enough
+      const scaleW = MIN_WIDTH / img.width;
+      const scaleH = MIN_HEIGHT / img.height;
+      const scale = Math.max(1, Math.max(scaleW, scaleH));
+
+      const scaledW = Math.round(img.width * scale);
+      const scaledH = Math.round(img.height * scale);
+
+      // Canvas is exactly MIN_WIDTH × MIN_HEIGHT (or scaled size if larger)
+      const canvasW = Math.max(MIN_WIDTH, scaledW);
+      const canvasH = Math.max(MIN_HEIGHT, scaledH);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = canvasW;
+      canvas.height = canvasH;
+
+      const ctx = canvas.getContext("2d")!;
+      // White background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // Center the image on canvas
+      const offsetX = Math.round((canvasW - scaledW) / 2);
+      const offsetY = Math.round((canvasH - scaledH) / 2);
+      ctx.drawImage(img, offsetX, offsetY, scaledW, scaledH);
+
+      const baseName = originalFileName
+        ? originalFileName.replace(/\.[^/.]+$/, "")
+        : `hr-photo-${Date.now()}`;
+
+      // Save as JPEG (photo format, smaller file)
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `${baseName}_new.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    };
+    img.src = resultImage;
   };
 
   return (
