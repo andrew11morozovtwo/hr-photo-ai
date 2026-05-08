@@ -92,6 +92,17 @@ router.post("/process-photo", async (req, res) => {
         part.inlineData?.data,
     );
 
+    // Log token usage for cost tracking
+    const usage = response.usageMetadata;
+    req.log.info(
+      {
+        promptTokens: usage?.promptTokenCount ?? null,
+        candidateTokens: usage?.candidatesTokenCount ?? null,
+        totalTokens: usage?.totalTokenCount ?? null,
+      },
+      "Gemini token usage",
+    );
+
     if (!imagePart?.inlineData?.data) {
       req.log.error(
         { candidate },
