@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "tR3O625uDdGqsjSiRptIz"
+uri = "file://README.md"
+type = "text"
+title = "README.md для GitHub"
